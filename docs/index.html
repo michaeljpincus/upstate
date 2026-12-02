@@ -5,11 +5,15 @@
   <!-- Makes the page fit phone screens instead of showing a tiny desktop page -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Where Is Upstate?</title>
-  <!-- Loads the Plus Jakarta Sans font from Google Fonts (normal and bold weights) -->
+  <!-- Loads the Libre Franklin font from Google Fonts (normal and bold weights) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <!-- Cloudflare Turnstile, the "are you human?" check. "render=explicit" means
+       vote.js decides where and when to show it. "defer" makes it finish
+       loading before app.js runs, so window.turnstile is ready for vote.js. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 </head>
 <body>
   <!-- The page has three parts: panel-top, the map, and panel-bottom.
@@ -18,8 +22,8 @@
   <main>
 
     <div id="panel-top">
-      <h1>Where is upstate?</h1>
-      <p class="intro" id="intro">Tap or drag across every county you think counts as <strong>upstate New York</strong>.</p>
+      <h1>Where is upstate New York?</h1>
+      <p class="intro" id="intro"><span class="touch-only">Tap</span><span class="mouse-only">Click</span> or drag across every county you think counts as <strong>upstate New York</strong>.</p>
 
       <!-- Picking mode: shown before voting -->
       <div class="toolbar" id="pick-toolbar">
@@ -41,7 +45,7 @@
         <!-- The color key. The colors themselves come from style.css. -->
         <div class="legend">
           <span class="legend-title">Said "upstate":</span>
-          <!-- A bar that fades from light (0%) to dark (100%), with labels under it -->
+          <!-- A bar that fades from dark (0%) to bright (100%), with labels under it -->
           <div class="legend-scale">
             <div class="legend-bar"></div>
             <div class="legend-labels">
@@ -79,6 +83,8 @@
           <select id="origin-select"></select>
           <button type="button" id="submit-button" class="primary">Submit my vote</button>
         </div>
+        <!-- Turnstile puts its checkbox here, but only if it needs one -->
+        <div id="turnstile-box"></div>
         <p id="vote-message"></p>
       </section>
 

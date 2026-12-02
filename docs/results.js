@@ -4,6 +4,7 @@
 // sent back, so switching between views never needs another server request.
 
 import { COUNTIES, OUTSIDE_NY } from "./counties.js";
+import { API_URL } from "./config.js";
 import { showResultsOnMap } from "./map.js";
 
 // All 63 rows from the Worker, saved so we can re-add them for each view.
@@ -36,6 +37,31 @@ export function showResults(tallies, myOrigin) {
 
 
 // ---------------------------------------------------------------------------
+// For people who already voted on an earlier visit: download the latest
+// results and go straight to them. Returns true if it worked.
+// ---------------------------------------------------------------------------
+export async function loadResultsForReturningVoter(myOrigin) {
+  let response;
+  let data;
+  try {
+    response = await fetch(API_URL + "/results");
+    data = await response.json();
+  } catch (error) {
+    return false; // couldn't reach the server
+  }
+
+  if (!response.ok) {
+    return false; // the server answered with an error (e.g. the daily limit)
+  }
+
+  showResults(data.tallies, myOrigin);
+  document.getElementById("intro").textContent =
+    "Welcome back! Here's where people think upstate is.";
+  return true;
+}
+
+
+// ---------------------------------------------------------------------------
 // The "Show votes from" dropdown.
 // Option values: "everyone", "newyorkers", or an origin ID like "23".
 // ---------------------------------------------------------------------------
@@ -45,14 +71,14 @@ function fillViewDropdown(myOrigin) {
   addOption(select, "everyone", "Everyone");
   addOption(select, "newyorkers", "All New Yorkers");
 
-  let outsideText = "People from outside New York";
+  let outsideText = "Outside New York";
   if (myOrigin === OUTSIDE_NY) {
     outsideText = outsideText + " (you)";
   }
   addOption(select, String(OUTSIDE_NY), outsideText);
 
   for (let i = 0; i < COUNTIES.length; i++) {
-    let text = "People from " + COUNTIES[i] + " County";
+    let text = COUNTIES[i] + " County";
     if (i === myOrigin) {
       text = text + " (you)";
     }

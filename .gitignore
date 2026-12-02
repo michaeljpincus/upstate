@@ -1,0 +1,13 @@
+# .gitignore — files Git should never upload to GitHub.
+
+# Wrangler's local test database and cache
+.wrangler/
+
+# Local-only secrets
+.dev.vars
+
+# Installed packages, if you ever add any
+node_modules/
+
+# Files macOS creates in every folder
+.DS_Store

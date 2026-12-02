@@ -14,7 +14,7 @@
 
 body {
   margin: 0;
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
   background: #14191c;
   color: #e4e8e6;
 }
@@ -89,6 +89,14 @@ main {
 h1 {
   margin: 0 0 4px;
   font-size: 2rem;
+}
+
+/* On phones, size the title by the screen's width so it stays on one line.
+   5.6vw means 5.6% of the screen's width. It never gets bigger than 2rem. */
+@media (max-width: 600px) {
+  h1 {
+    font-size: min(5.6vw, 2rem);
+  }
 }
 
 .intro {
@@ -235,10 +243,26 @@ button:hover {
   }
 }
 
+/* The instructions say "Click" on computers with a mouse, and "Tap" on
+   everything else. */
+.mouse-only {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mouse-only {
+    display: inline;
+  }
+
+  .touch-only {
+    display: none;
+  }
+}
+
 /* ---------- County shapes ---------- */
 
 .county {
-  fill: #283034;
+  fill: #3a454a;
   stroke: #14191c; /* same as the page background, so counties look like separate tiles */
   stroke-width: 0.8;
   /* Keeps borders thin in the zoomed NYC box instead of scaling up 10x */
@@ -247,7 +271,7 @@ button:hover {
 }
 
 .county:hover {
-  fill: #364145;
+  fill: #4a575d;
 }
 
 .county.selected {
@@ -305,6 +329,11 @@ button.primary:hover {
 button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* Room above the Turnstile checkbox, for the rare times it appears */
+#turnstile-box {
+  margin-top: 8px;
 }
 
 #vote-message {

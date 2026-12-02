@@ -16,7 +16,7 @@
       "binding": "DB",
       "database_name": "upstate",
       // Replace this with the database_id that `wrangler d1 create upstate` prints.
-      "database_id": "PASTE-YOUR-DATABASE-ID-HERE"
+      "database_id": "65a2715f-5ece-4e07-b997-192f13ad312d"
     }
   ]
 }

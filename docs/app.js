@@ -1,8 +1,9 @@
 // app.js — the starting point. index.html loads this file, and it gets
 // everything else going.
 
-import { setUpMap } from "./map.js";
-import { setUpVoting } from "./vote.js";
+import { setUpMap, lockMap } from "./map.js";
+import { setUpVoting, getSavedVote } from "./vote.js";
+import { loadResultsForReturningVoter } from "./results.js";
 
 async function start() {
   const status = document.getElementById("map-status");
@@ -16,7 +17,27 @@ async function start() {
     return; // no point setting up voting without a map
   }
 
-  setUpVoting();
+  // Has this browser voted before? Then skip straight to the results.
+  const savedOrigin = getSavedVote();
+
+  if (savedOrigin === null) {
+    setUpVoting(); // first visit: let them vote
+    return;
+  }
+
+  // Returning voter: hide the voting controls right away (so they don't
+  // flash on screen) while the latest results download.
+  lockMap();
+  document.getElementById("pick-toolbar").hidden = true;
+  document.getElementById("vote-section").hidden = true;
+  status.textContent = "Loading the latest results…";
+
+  const worked = await loadResultsForReturningVoter(savedOrigin);
+  if (worked) {
+    status.textContent = "";
+  } else {
+    status.textContent = "Couldn't load the results right now. Refresh the page to try again.";
+  }
 }
 
 start();

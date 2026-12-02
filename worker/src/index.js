@@ -1,4 +1,4 @@
-// index.js — the Worker (my tiny API)
+// index.js — the Worker (our tiny API)
 //
 // It answers two kinds of requests:
 //   GET  /results  -> sends back every tally in the database
@@ -53,8 +53,10 @@ async function handleResults(env) {
 
 // ---------------------------------------------------------------------------
 // POST /vote
-// The website sends something like:  { "origin": 23, "counties": [0, 14, 27] }
-// meaning "I'm from Kings (23) and I think Albany, Erie and Monroe are upstate."
+// The website sends something like:
+//   { "origin": 23, "counties": [0, 14, 27], "token": "0.AbC..." }
+// meaning "I'm from Kings (23) and I think Albany, Erie and Monroe are upstate",
+// plus a Turnstile token proving a real person (not a bot) sent it.
 // ---------------------------------------------------------------------------
 async function handleVote(request, env) {
   // 1. Read the JSON the website sent.
@@ -69,6 +71,13 @@ async function handleVote(request, env) {
   const problem = findProblemWithVote(vote);
   if (problem !== null) {
     return sendJson({ error: problem }, 400);
+  }
+
+  // 2b. Ask Cloudflare whether the Turnstile token is real. This comes after
+  //     the cheap checks above, so obviously broken votes never cost us a check.
+  const botCheckProblem = await checkTurnstileToken(vote.token, request, env);
+  if (botCheckProblem !== null) {
+    return sendJson({ error: botCheckProblem }, 403); // 403 = "not allowed"
   }
 
   // 3. Build the UPDATE statement, e.g.
@@ -137,6 +146,51 @@ function findProblemWithVote(vote) {
     alreadySeen[countyId] = true;
   }
 
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Turnstile: Cloudflare's free "are you a human?" check.
+//
+// The widget on the website gives each visitor a token. We send that token,
+// plus our secret key, to Cloudflare's "siteverify" address, and it tells us
+// whether the token is genuine. Each token works only once and expires after
+// 5 minutes, so a bot can't reuse one token to vote a thousand times.
+//
+// Returns a message describing the problem, or null if the check passed.
+// ---------------------------------------------------------------------------
+async function checkTurnstileToken(token, request, env) {
+  // The secret key is NOT in this file (anyone could read it on GitHub).
+  // It's stored with Cloudflare as a "secret", and shows up here as env.TURNSTILE_SECRET.
+  if (!env.TURNSTILE_SECRET) {
+    return "The server isn't set up correctly (missing TURNSTILE_SECRET).";
+  }
+
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048) {
+    return "Please complete the \"are you human\" check first.";
+  }
+
+  let outcome;
+  try {
+    const reply = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret: env.TURNSTILE_SECRET,
+        response: token,
+        // The visitor's IP address, which Cloudflare adds to every request.
+        // It's optional, but helps Turnstile spot suspicious traffic.
+        remoteip: request.headers.get("CF-Connecting-IP")
+      })
+    });
+    outcome = await reply.json();
+  } catch (error) {
+    return "Couldn't run the \"are you human\" check. Please try again.";
+  }
+
+  if (outcome.success !== true) {
+    return "The \"are you human\" check didn't pass. Please try again.";
+  }
   return null;
 }
 
