@@ -6,11 +6,17 @@
   display: none !important;
 }
 
+/* Dark theme. "color-scheme: dark" also tells the browser to draw its own
+   parts (scrollbars, dropdown menus) in dark colors. */
+:root {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #f6f4ef;
-  color: #1f2a30;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #14191c;
+  color: #e4e8e6;
 }
 
 main {
@@ -66,9 +72,9 @@ main {
     /* Make the map exactly as wide as it can be while still fitting the
        window's height. The map is 900 wide by 687 tall, so its width is
        1.31 x its height. Available height = window height (100vh) minus
-       the page's top+bottom padding (48px) and the map box's own padding
-       and border (18px). */
-    max-width: calc((100vh - 66px) * 1.31);
+       the page's top+bottom padding (48px) and the map box's own
+       padding (16px). */
+    max-width: calc((100vh - 64px) * 1.31);
     width: 100%;
     justify-self: center;
   }
@@ -87,56 +93,66 @@ h1 {
 
 .intro {
   margin: 0 0 16px;
-  color: #4a5860;
+  color: #9aa6a2;
 }
 
 /* ---------- Toolbar above the map ---------- */
 
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
+  /* Keep the count and the buttons on one line. If they were allowed to
+     wrap, the buttons would jump below the text whenever the count got
+     wider (e.g. going from "9 counties" to "10 counties"). */
+  flex-wrap: nowrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
+  font-size: 0.95rem; /* a touch smaller so the count and buttons fit the 320px sidebar */
 }
 
 #selected-count {
   font-weight: 600;
+  white-space: nowrap;
+  /* Every digit gets the same width, so the text doesn't wiggle as the count changes */
+  font-variant-numeric: tabular-nums;
 }
 
 #hover-name {
   margin: 0 0 8px;
   min-height: 1.5em; /* keeps the space even when empty, so the map below never moves */
-  color: #4a5860;
+  color: #9aa6a2;
 }
 
 .toolbar-buttons {
   display: flex;
   gap: 8px;
+  flex-shrink: 0; /* the buttons never get squeezed */
+}
+
+/* Slightly narrower buttons here so everything fits in the 320px sidebar */
+.toolbar-buttons button {
+  padding: 6px 9px;
 }
 
 button {
   font: inherit;
   padding: 6px 14px;
-  border: 1px solid #b8c2c0;
+  border: 1px solid #3d474b;
   border-radius: 6px;
-  background: white;
-  color: #1f2a30;
+  background: #222a2e;
+  color: #e4e8e6;
   cursor: pointer;
 }
 
 button:hover {
-  background: #eef2f1;
+  background: #2c363a;
 }
 
 /* ---------- The map ---------- */
 
 #map-area {
   position: relative;      /* lets the NYC box be placed on top of the map */
-  background: white;
-  border: 1px solid #dfe3e1;
-  border-radius: 10px;
   padding: 8px;
   touch-action: none;      /* on phones: dragging here paints counties instead of scrolling */
   user-select: none;       /* stops the browser highlighting things while you drag */
@@ -157,8 +173,8 @@ button:hover {
   left: 3%;
   bottom: 2%;
   width: 22%;
-  background: white;
-  border: 1px solid #b8c2c0;
+  background: #14191c;
+  border: 1px solid #3d474b;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -170,8 +186,8 @@ button:hover {
   top: 0;
   left: 0;
   font-size: 0.75rem;
-  color: #4a5860;
-  background: rgba(255, 255, 255, 0.85);
+  color: #9aa6a2;
+  background: rgba(20, 25, 28, 0.85);
   padding: 2px 8px;
   border-bottom-right-radius: 6px;
   pointer-events: none; /* taps go straight through to the counties underneath */
@@ -198,11 +214,11 @@ button:hover {
   max-width: 240px;
   padding: 6px 10px;
   border-radius: 6px;
-  background: #1f2a30;
-  color: white;
+  background: #2c363a;
+  border: 1px solid #3d474b;
+  color: #e4e8e6;
   font-size: 0.85rem;
   line-height: 1.4;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 /* Name on the first line, numbers on the second */
@@ -222,8 +238,8 @@ button:hover {
 /* ---------- County shapes ---------- */
 
 .county {
-  fill: #e3e8e4;
-  stroke: #7d8a86;
+  fill: #283034;
+  stroke: #14191c; /* same as the page background, so counties look like separate tiles */
   stroke-width: 0.8;
   /* Keeps borders thin in the zoomed NYC box instead of scaling up 10x */
   vector-effect: non-scaling-stroke;
@@ -231,19 +247,19 @@ button:hover {
 }
 
 .county:hover {
-  fill: #cfd8d2;
+  fill: #364145;
 }
 
 .county.selected {
-  fill: #2f6f5e;
-}
-
-.county.selected:hover {
   fill: #3c8571;
 }
 
+.county.selected:hover {
+  fill: #4b9c85;
+}
+
 #map-status {
-  color: #4a5860;
+  color: #9aa6a2;
 }
 
 /* ---------- Voting form (step 4) ---------- */
@@ -267,23 +283,23 @@ button:hover {
 select {
   font: inherit;
   padding: 6px 10px;
-  border: 1px solid #b8c2c0;
+  border: 1px solid #3d474b;
   border-radius: 6px;
-  background: white;
-  color: #1f2a30;
+  background: #222a2e;
+  color: #e4e8e6;
   min-width: 240px;
 }
 
 /* The main button gets the same green as selected counties */
 button.primary {
-  background: #2f6f5e;
-  border-color: #2f6f5e;
+  background: #3c8571;
+  border-color: #3c8571;
   color: white;
   font-weight: 600;
 }
 
 button.primary:hover {
-  background: #3c8571;
+  background: #4b9c85;
 }
 
 button:disabled {
@@ -293,7 +309,7 @@ button:disabled {
 
 #vote-message {
   min-height: 1.5em;
-  color: #a23b2a; /* red-ish, for problems */
+  color: #f08a76; /* red-ish, for problems */
 }
 
 /* After voting, the map can't be changed, so stop showing the "clickable" hand */
@@ -315,35 +331,34 @@ button:disabled {
 }
 
 #results-summary {
-  margin: 8px 0;
-  color: #4a5860;
+  margin: 8px 0 16px; /* a bit more room below, before the color key */
+  color: #9aa6a2;
 }
 
-/* Results colors: one blue, smoothly from light (0% said upstate) to dark (100%).
+/* Results colors: one blue, smoothly from dark (0% said upstate) to bright (100%).
+   On a dark page, "more" reads as "brighter".
    map.js gives each county a --percent number, like 74. color-mix() blends the
-   dark blue with the light blue in that proportion: 74% dark, 26% light.
+   bright blue with the dark blue in that proportion: 74% bright, 26% dark.
    "in oklch" blends the way eyes see color (so 50% looks like a true halfway
    point) and keeps the blue rich in the middle instead of turning grayish.
    calc(var(--percent) * 1%) just turns the plain number 74 into "74%". */
 .county.has-result {
-  fill: color-mix(in oklch, #0e3d7e calc(var(--percent) * 1%), #b6d5f8);
+  fill: color-mix(in oklch, #a8d0ff calc(var(--percent) * 1%), #1f4470);
 }
-.county.no-data { fill: #eef1ef; }
+.county.no-data { fill: #283034; }
 
 /* The legend bar uses the same two colors, blended the same way */
 .legend-bar {
   height: 12px;
   border-radius: 3px;
-  background: linear-gradient(to right, #b6d5f8, #0e3d7e);          /* backup for older browsers */
-  background: linear-gradient(to right in oklch, #b6d5f8, #0e3d7e);
+  background: linear-gradient(to right, #1f4470, #a8d0ff);          /* backup for older browsers */
+  background: linear-gradient(to right in oklch, #1f4470, #a8d0ff);
 }
 
-.swatch.no-data { background: #eef1ef; border: 1px solid #b8c2c0; }
-
-/* In results mode, hovering darkens the border instead of changing the
+/* In results mode, hovering highlights the border instead of changing the
    color, so the color always means the same thing. */
 #map-area.locked .county:hover {
-  stroke: #1f2a30;
+  stroke: #ffffff;
   stroke-width: 2;
 }
 
@@ -353,24 +368,11 @@ button:disabled {
   align-items: center;
   gap: 6px 14px;
   font-size: 0.85rem;
-  color: #4a5860;
+  color: #9aa6a2;
 }
 
 .legend-title {
   font-weight: 600;
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.swatch {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
 }
 
 .legend-scale {
@@ -418,14 +420,14 @@ th,
 td {
   text-align: left;
   padding: 4px 8px;
-  border-bottom: 1px solid #dfe3e1;
+  border-bottom: 1px solid #2f383c;
 }
 
 /* Keep the column headings visible while the list scrolls under them */
 th {
   position: sticky;
   top: 0;
-  background: #f6f4ef; /* same as the page, so rows don't show through */
+  background: #14191c; /* same as the page, so rows don't show through */
 }
 
 /* Numbers line up better on the right */
