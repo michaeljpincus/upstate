@@ -164,6 +164,7 @@ button {
 #map-area {
   position: relative;      /* lets the NYC box be placed on top of the map */
   padding: 8px;
+  touch-action: manipulation; /* scrolling and pinching are fine, but no double-tap zoom */
   user-select: none;       /* stops the browser highlighting things while you drag */
   -webkit-user-select: none;
 }
@@ -202,15 +203,17 @@ button {
   pointer-events: none; /* taps go straight through to the counties underneath */
 }
 
-/* On narrow screens (phones), the box would be too small to tap inside the
-   map, so it moves below the map and gets much bigger. */
+/* On narrow screens (phones), the box needs to be bigger so it's easy to tap.
+   The negative top margin pulls it up into the empty space at the bottom left
+   of the map, so it only sticks out a little below. That keeps the vote
+   button as high on the page as possible. */
 @media (max-width: 600px) {
   #nyc-box {
     position: relative;
     left: auto;
     bottom: auto;
-    width: 70%;
-    margin: 12px auto 4px;
+    width: 42%;
+    margin: -24% 0 0;
   }
 }
 

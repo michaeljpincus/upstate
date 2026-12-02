@@ -79,6 +79,7 @@ function listenForEvents() {
   mapArea.addEventListener("pointerdown", startPainting);
   // "passive: false" is what allows blockScrolling to stop the page scrolling.
   mapArea.addEventListener("touchstart", blockScrolling, { passive: false });
+  mapArea.addEventListener("touchend", blockDoubleTapZoom, { passive: false });
   document.addEventListener("pointermove", keepPainting);
   document.addEventListener("pointerup", stopPainting);
   document.addEventListener("pointercancel", stopPainting);
@@ -99,6 +100,15 @@ function listenForEvents() {
 // follows touch-action on shapes inside an SVG.)
 function blockScrolling(event) {
   if (getCountyId(event.target) !== null && event.cancelable) {
+    event.preventDefault();
+  }
+}
+
+// Tapping twice quickly would zoom the page in, which is easy to do by accident
+// when picking counties. Nothing in the map uses "click", so this is safe.
+// (A backup for touch-action in style.css, like blockScrolling above.)
+function blockDoubleTapZoom(event) {
+  if (event.cancelable) {
     event.preventDefault();
   }
 }
