@@ -23,6 +23,10 @@ let isLocked = false;
 // Empty until results are showing.
 let countyDetails = [];
 
+// Which county the tooltip is currently describing (null = none), so we only
+// rebuild its text when the mouse moves onto a different county.
+let tooltipCountyId = null;
+
 // Which part of the drawing the NYC box shows: "left top width height",
 // in the same units as counties.svg (the full map is 900 wide, 687 tall).
 const NYC_VIEW = "615 610 90 80";
@@ -79,6 +83,9 @@ function listenForEvents() {
 
   mapArea.addEventListener("pointerover", showHoveredCountyName);
   mapArea.addEventListener("pointerleave", clearHoveredCountyName);
+
+  mapArea.addEventListener("pointermove", moveTooltip);
+  mapArea.addEventListener("pointerleave", hideTooltip);
 
   document.getElementById("select-all-button").addEventListener("click", selectAll);
   document.getElementById("clear-button").addEventListener("click", clearAll);
@@ -255,6 +262,63 @@ function showHoveredCountyName(event) {
     bringToFront(event.target);
   }
   showCountyName(countyId);
+}
+
+// ---------------------------------------------------------------------------
+// The tooltip: a small box that follows the mouse on desktop.
+// (Phones have no mouse, so they use the #hover-name line instead, and
+// style.css hides that line on computers with a mouse.)
+// ---------------------------------------------------------------------------
+function moveTooltip(event) {
+  if (event.pointerType !== "mouse") {
+    return;
+  }
+
+  const countyId = getCountyId(event.target);
+  if (countyId === null) {
+    hideTooltip();
+    return; // the mouse is over empty space, not a county
+  }
+
+  const tooltip = document.getElementById("map-tooltip");
+
+  // 1. Fill in the text, but only if this is a different county than last time.
+  if (countyId !== tooltipCountyId) {
+    tooltipCountyId = countyId;
+    tooltip.textContent = ""; // clear the old text
+
+    const nameLine = document.createElement("strong");
+    nameLine.textContent = COUNTIES[countyId] + " County";
+    tooltip.appendChild(nameLine);
+
+    if (countyDetails.length > 0) {
+      const detailsLine = document.createElement("span");
+      detailsLine.textContent = countyDetails[countyId];
+      tooltip.appendChild(detailsLine);
+    }
+  }
+  tooltip.hidden = false;
+
+  // 2. Place it just below and to the right of the mouse...
+  let left = event.clientX + 14;
+  let top = event.clientY + 14;
+
+  // ...unless that would push it off the edge of the window, then flip it
+  // to the other side of the mouse. (offsetWidth = the tooltip's width.)
+  if (left + tooltip.offsetWidth > window.innerWidth - 8) {
+    left = event.clientX - tooltip.offsetWidth - 14;
+  }
+  if (top + tooltip.offsetHeight > window.innerHeight - 8) {
+    top = event.clientY - tooltip.offsetHeight - 14;
+  }
+
+  tooltip.style.left = left + "px";
+  tooltip.style.top = top + "px";
+}
+
+function hideTooltip() {
+  document.getElementById("map-tooltip").hidden = true;
+  tooltipCountyId = null;
 }
 
 // SVG has no z-index: shapes are drawn in the order they appear, so later

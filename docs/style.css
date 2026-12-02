@@ -56,6 +56,9 @@ main {
     grid-area: bottom;
     align-self: stretch;
     overflow-y: auto;
+    /* Mac scrollbars float on top of the content, so leave room on the
+       right or the scrollbar covers the vote counts. */
+    padding-right: 14px;
   }
 
   #map-area {
@@ -183,6 +186,36 @@ button:hover {
     bottom: auto;
     width: 70%;
     margin: 12px auto 4px;
+  }
+}
+
+/* ---------- Tooltip (desktop) ---------- */
+
+#map-tooltip {
+  position: fixed;        /* placed using the mouse's position in the window */
+  z-index: 10;            /* above everything else on the page */
+  pointer-events: none;   /* the mouse "sees through" it to the county below */
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #1f2a30;
+  color: white;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Name on the first line, numbers on the second */
+#map-tooltip strong {
+  display: block;
+}
+
+/* On computers with a mouse, the tooltip replaces the line of text above
+   the map. "hover: hover" and "pointer: fine" mean "has a mouse or trackpad",
+   so phones and tablets keep the line (they show it when you tap). */
+@media (hover: hover) and (pointer: fine) {
+  #hover-name {
+    display: none;
   }
 }
 
