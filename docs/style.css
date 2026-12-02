@@ -375,6 +375,23 @@ button:disabled {
   font-weight: 600;
 }
 
+/* On phones and narrow screens the map comes right after the color key,
+   so give it some breathing room underneath. */
+@media (max-width: 899px) {
+  .legend {
+    margin-bottom: 16px;
+    /* Line the label up with the colored bar, not with the bar + the
+       0%/50%/100% numbers underneath it. */
+    align-items: flex-start;
+  }
+
+  /* A line exactly as tall as the bar (12px), so the text's middle
+     lands on the bar's middle. */
+  .legend-title {
+    line-height: 12px;
+  }
+}
+
 .legend-scale {
   width: 200px;
 }
