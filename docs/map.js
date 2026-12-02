@@ -66,6 +66,29 @@ export async function setUpMap() {
   // 5. Start listening for clicks, drags and button presses.
   listenForEvents();
   updateSelectedCount();
+
+  // 6. Keep the voting page still on phones, checking again whenever the
+  //    page or the window changes size (e.g. the Turnstile box appears).
+  const observer = new ResizeObserver(updatePageScrolling);
+  observer.observe(document.querySelector("main"));
+  window.addEventListener("resize", updatePageScrolling);
+  updatePageScrolling();
+}
+
+// On phones, the page doesn't scroll until after voting. The exception is a
+// screen too short to fit the whole voting form: that has to scroll, or those
+// people could never reach the Submit button. (style.css does the rest, and
+// ignores this on wide screens.)
+function updatePageScrolling() {
+  const form = document.getElementById("vote-section");
+  const formBottom = form.getBoundingClientRect().bottom + window.scrollY;
+  const fits = formBottom <= document.documentElement.clientHeight;
+  const noScroll = !isLocked && fits;
+
+  if (noScroll && window.scrollY > 0) {
+    window.scrollTo(0, 0);
+  }
+  document.documentElement.classList.toggle("no-scroll", noScroll);
 }
 
 
@@ -95,10 +118,13 @@ function listenForEvents() {
 }
 
 // On phones, a touch that starts on a county shouldn't scroll the page.
-// Touches on the empty space around the state still scroll normally.
+// After voting there's nothing to paint, so scrolling works everywhere.
 // (style.css also says this with touch-action, but not every phone browser
 // follows touch-action on shapes inside an SVG.)
 function blockScrolling(event) {
+  if (isLocked) {
+    return; // after voting, the whole page scrolls, map included
+  }
   if (getCountyId(event.target) !== null && event.cancelable) {
     event.preventDefault();
   }
@@ -220,6 +246,7 @@ export function lockMap() {
   isLocked = true;
   isPainting = false;
   document.getElementById("map-area").classList.add("locked");
+  updatePageScrolling(); // the page can scroll now
   document.getElementById("select-all-button").disabled = true;
   document.getElementById("clear-button").disabled = true;
 }

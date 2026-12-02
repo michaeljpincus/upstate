@@ -272,7 +272,7 @@ button {
   /* Keeps borders thin in the zoomed NYC box instead of scaling up 10x */
   vector-effect: non-scaling-stroke;
   cursor: pointer;
-  touch-action: none; /* on phones: dragging on a county paints; the space around the state still scrolls */
+  touch-action: none; /* on phones: dragging on a county paints */
 }
 
 /* Hover colors are only for computers with a mouse. On phones, the browser
@@ -352,6 +352,22 @@ button:disabled {
 #vote-message {
   min-height: 1.5em;
   color: #f08a76; /* red-ish, for problems */
+}
+
+/* After voting there's nothing to paint, so dragging on the map scrolls the page */
+#map-area.locked .county {
+  touch-action: manipulation;
+}
+
+/* On phones, the voting page stays still. map.js adds the "no-scroll" class
+   before voting (when everything fits) and removes it afterwards. */
+@media (max-width: 899px) {
+  html.no-scroll,
+  html.no-scroll body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: pinch-zoom;
+  }
 }
 
 /* After voting, the map can't be changed, so stop showing the "clickable" hand */
