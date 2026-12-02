@@ -23,7 +23,7 @@ let isLocked = false;
 // Empty until results are showing.
 let countyDetails = [];
 
-// Which county the tooltip is currently describing (null = none), so we only
+// Which county the tooltip is currently describing (null = none), so I only
 // rebuild its text when the mouse moves onto a different county.
 let tooltipCountyId = null;
 
@@ -47,14 +47,14 @@ export async function setUpMap() {
   document.getElementById("main-map").innerHTML = svgText;
   document.getElementById("nyc-map").innerHTML = svgText;
 
-  // 3. Zoom the copy in on NYC. The shapes don't change; we just tell this
+  // 3. Zoom the copy in on NYC. The shapes don't change; I just tell this
   //    copy to show a small window of the drawing, scaled up to fit its box.
   const nycSvg = document.querySelector("#nyc-map svg");
   nycSvg.setAttribute("viewBox", NYC_VIEW);
   nycSvg.removeAttribute("id"); // ids must be unique on a page
 
   // 4. Every county shape now exists twice. Give each one a data-county
-  //    attribute holding its ID, so we can find both copies at once.
+  //    attribute holding its ID, so I can find both copies at once.
   const shapes = document.querySelectorAll(".county");
   for (let i = 0; i < shapes.length; i++) {
     const shape = shapes[i];
@@ -94,7 +94,7 @@ function updatePageScrolling() {
 
 // ---------------------------------------------------------------------------
 // Events: "when the user does X, run function Y"
-// Pointer events cover mouse, finger and pen, so we only write this once.
+// Pointer events cover mouse, finger and pen, so I only write this once.
 // ---------------------------------------------------------------------------
 function listenForEvents() {
   const mapArea = document.getElementById("map-area");

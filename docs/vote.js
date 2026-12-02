@@ -7,10 +7,10 @@ import { getSelectedCounties, lockMap } from "./map.js";
 import { showResults } from "./results.js";
 
 // Turnstile (Cloudflare's "are you human?" check) state.
-let turnstileWidgetId = null; // which widget on the page is ours
-let turnstileToken = null;    // the proof-you're-human token, once Turnstile gives us one
+let turnstileWidgetId = null; // which widget on the page is mine
+let turnstileToken = null;    // the proof-you're-human token, once Turnstile gives me one
 
-// Where we remember, in this browser, that this person already voted.
+// Where I remember, in this browser, that this person already voted.
 const SAVED_VOTE_KEY = "upstate-voted-origin";
 
 
@@ -24,7 +24,7 @@ export function setUpVoting() {
 }
 
 // Builds the dropdown's choices. Each <option> has:
-//   value — what the code reads (our ID number, as text)
+//   value — what the code reads (my ID number, as text)
 //   text  — what the person sees
 function fillOriginDropdown() {
   const select = document.getElementById("origin-select");
@@ -49,7 +49,7 @@ function addOption(select, value, text) {
 // The anti-bot check
 //
 // index.html loads Cloudflare's Turnstile script, which creates a global
-// object called window.turnstile. We ask it to put its widget in
+// object called window.turnstile. I ask it to put its widget in
 // #turnstile-box. Most people never see anything: Turnstile checks quietly
 // in the background and only shows a checkbox if it's unsure.
 // ---------------------------------------------------------------------------
@@ -66,9 +66,9 @@ function setUpBotCheck() {
     theme: "dark",
     appearance: "interaction-only", // only show up if it needs the person to click something
 
-    // Turnstile calls this when it's satisfied, handing us the token.
+    // Turnstile calls this when it's satisfied, handing me the token.
     // (Tokens expire after 5 minutes; Turnstile then quietly gets a new one
-    // and calls this again, so we always keep the newest.)
+    // and calls this again, so I always keep the newest.)
     callback: function (token) {
       turnstileToken = token;
     },
@@ -98,7 +98,7 @@ async function submitVote() {
   const originText = document.getElementById("origin-select").value;
 
   // 1. Check the form is complete before bothering the server.
-  //    (The Worker checks everything again — we can't trust the browser —
+  //    (The Worker checks everything again — I can't trust the browser —
   //    but checking here gives people a faster, friendlier message.)
   if (counties.length === 0) {
     showMessage("Pick at least one county on the map first.");
@@ -140,7 +140,7 @@ async function submitVote() {
     });
     data = await response.json(); // turns the JSON text in the reply back into an object
   } catch (error) {
-    // Problem #1: we never got a proper answer (offline, server down, etc).
+    // Problem #1: I never got a proper answer (offline, server down, etc).
     showMessage("Couldn't reach the server. Check your connection and try again.");
     setButtonBusy(false);
     resetBotCheck();
@@ -149,7 +149,7 @@ async function submitVote() {
 
   if (!response.ok) {
     // Problem #2: the server answered, but said no (bad vote, failed bot
-    // check, daily limit, etc). Our Worker always includes a readable message.
+    // check, daily limit, etc). My Worker always includes a readable message.
     showMessage(data.error);
     setButtonBusy(false);
     resetBotCheck();
@@ -167,8 +167,8 @@ async function submitVote() {
 // Remembering that this browser already voted
 //
 // localStorage is a small notebook each website gets in your browser. It
-// survives refreshing and closing the tab. We only write down where the
-// person said they're from, so we can mark "(you)" in the results later.
+// survives refreshing and closing the tab. I only write down where the
+// person said they're from, so I can mark "(you)" in the results later.
 //
 // This stops honest people from voting twice by accident. It can't stop a
 // determined cheater (they can clear it, or use another browser); that's

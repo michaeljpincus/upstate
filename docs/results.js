@@ -7,7 +7,7 @@ import { COUNTIES, OUTSIDE_NY } from "./counties.js";
 import { API_URL } from "./config.js";
 import { showResultsOnMap } from "./map.js";
 
-// All 63 rows from the Worker, saved so we can re-add them for each view.
+// All 63 rows from the Worker, saved so I can re-add them for each view.
 let allTallies = [];
 
 
@@ -199,7 +199,7 @@ function updateTable(group, percents) {
   const body = document.getElementById("results-table-body");
   body.textContent = ""; // remove the old rows
 
-  // Make one small object per county so we can sort them together.
+  // Make one small object per county so I can sort them together.
   const rows = [];
   for (let i = 0; i < COUNTIES.length; i++) {
     rows.push({ name: COUNTIES[i], percent: percents[i], count: group.counts[i] });

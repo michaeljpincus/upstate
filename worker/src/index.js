@@ -1,4 +1,4 @@
-// index.js — the Worker (our tiny API)
+// index.js — the Worker (my tiny API)
 //
 // It answers two kinds of requests:
 //   GET  /results  -> sends back every tally in the database
@@ -13,7 +13,7 @@ const OUTSIDE_NY = 62;         // origin ID for "I'm not from New York"
 
 // ---------------------------------------------------------------------------
 // The front door. Cloudflare calls this function for every request that
-// arrives. `request` describes what came in; `env.DB` is our D1 database.
+// arrives. `request` describes what came in; `env.DB` is my D1 database.
 // ---------------------------------------------------------------------------
 export default {
   async fetch(request, env) {
@@ -45,7 +45,7 @@ async function handleResults(env) {
     const tallies = await loadAllTallies(env);
     return sendJson({ tallies: tallies }, 200);
   } catch (error) {
-    // Usually this means we hit the free plan's daily limit.
+    // Usually this means I hit the free plan's daily limit.
     return sendJson({ error: "The database is busy. Please try again later." }, 503);
   }
 }
@@ -74,7 +74,7 @@ async function handleVote(request, env) {
   }
 
   // 2b. Ask Cloudflare whether the Turnstile token is real. This comes after
-  //     the cheap checks above, so obviously broken votes never cost us a check.
+  //     the cheap checks above, so obviously broken votes never cost me a check.
   const botCheckProblem = await checkTurnstileToken(vote.token, request, env);
   if (botCheckProblem !== null) {
     return sendJson({ error: botCheckProblem }, 403); // 403 = "not allowed"
@@ -127,7 +127,7 @@ function findProblemWithVote(vote) {
     return "Too many counties.";
   }
 
-  // alreadySeen[5] becomes true once we've seen county 5, so we can spot repeats.
+  // alreadySeen[5] becomes true once I've seen county 5, so I can spot repeats.
   const alreadySeen = [];
   for (let i = 0; i < NUMBER_OF_COUNTIES; i++) {
     alreadySeen.push(false);
@@ -152,8 +152,8 @@ function findProblemWithVote(vote) {
 // ---------------------------------------------------------------------------
 // Turnstile: Cloudflare's free "are you a human?" check.
 //
-// The widget on the website gives each visitor a token. We send that token,
-// plus our secret key, to Cloudflare's "siteverify" address, and it tells us
+// The widget on the website gives each visitor a token. I send that token,
+// plus my secret key, to Cloudflare's "siteverify" address, and it tells me
 // whether the token is genuine. Each token works only once and expires after
 // 5 minutes, so a bot can't reuse one token to vote a thousand times.
 //
