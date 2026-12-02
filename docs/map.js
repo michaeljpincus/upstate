@@ -77,6 +77,8 @@ function listenForEvents() {
   const mapArea = document.getElementById("map-area");
 
   mapArea.addEventListener("pointerdown", startPainting);
+  // "passive: false" is what allows blockScrolling to stop the page scrolling.
+  mapArea.addEventListener("touchstart", blockScrolling, { passive: false });
   document.addEventListener("pointermove", keepPainting);
   document.addEventListener("pointerup", stopPainting);
   document.addEventListener("pointercancel", stopPainting);
@@ -89,6 +91,16 @@ function listenForEvents() {
 
   document.getElementById("select-all-button").addEventListener("click", selectAll);
   document.getElementById("clear-button").addEventListener("click", clearAll);
+}
+
+// On phones, a touch that starts on a county shouldn't scroll the page.
+// Touches on the empty space around the state still scroll normally.
+// (style.css also says this with touch-action, but not every phone browser
+// follows touch-action on shapes inside an SVG.)
+function blockScrolling(event) {
+  if (getCountyId(event.target) !== null && event.cancelable) {
+    event.preventDefault();
+  }
 }
 
 // Pressed down on the map.
@@ -263,7 +275,8 @@ function showHoveredCountyName(event) {
 
   // In results mode the hovered county gets a thick outline (see style.css),
   // so make sure it's drawn on top of its neighbors.
-  if (isLocked) {
+  // (Not for fingers: they don't get the outline.)
+  if (isLocked && event.pointerType !== "touch") {
     bringToFront(event.target);
   }
   showCountyName(countyId);
