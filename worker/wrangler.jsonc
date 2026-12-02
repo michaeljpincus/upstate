@@ -1,0 +1,22 @@
+// wrangler.jsonc — settings that tell Cloudflare how to run the Worker.
+{
+  // The Worker's name. Its web address will be https://upstate-api.<your-subdomain>.workers.dev
+  "name": "upstate-api",
+
+  // Which file has the code.
+  "main": "src/index.js",
+
+  // Locks in how Cloudflare behaves as of this date, so future platform
+  // changes can't break your Worker. You can leave it as is.
+  "compatibility_date": "2026-11-01",
+
+  // Connects the database. In the code, this shows up as env.DB.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "upstate",
+      // Replace this with the database_id that `wrangler d1 create upstate` prints.
+      "database_id": "PASTE-YOUR-DATABASE-ID-HERE"
+    }
+  ]
+}

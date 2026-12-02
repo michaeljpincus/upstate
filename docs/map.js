@@ -1,0 +1,301 @@
+// map.js — draws the county map and keeps track of which counties are selected.
+//
+// Other files can use two things from here (that's what "export" means):
+//   setUpMap()            — loads the map onto the page
+//   getSelectedCounties() — returns the selected county IDs, like [0, 14, 27]
+
+import { COUNTIES } from "./counties.js";
+
+// selected[5] is true when county 5 is selected. Everything starts unselected.
+const selected = [];
+for (let i = 0; i < COUNTIES.length; i++) {
+  selected.push(false);
+}
+
+// Paintbrush state
+let isPainting = false; // is the mouse button / finger currently held down?
+let paintMode = "add";  // "add" paints counties on, "remove" erases them
+
+// Becomes true after the user votes, so the selection can't change anymore.
+let isLocked = false;
+
+// Extra text shown after a county's name when hovering, e.g. "87% said upstate".
+// Empty until results are showing.
+let countyDetails = [];
+
+// Which part of the drawing the NYC box shows: "left top width height",
+// in the same units as counties.svg (the full map is 900 wide, 687 tall).
+const NYC_VIEW = "615 610 90 80";
+
+
+// ---------------------------------------------------------------------------
+// Loading the map
+// ---------------------------------------------------------------------------
+export async function setUpMap() {
+  // 1. Download counties.svg as text.
+  const response = await fetch("counties.svg");
+  if (!response.ok) {
+    throw new Error("Could not load counties.svg");
+  }
+  const svgText = await response.text();
+
+  // 2. Put it on the page twice: the full map, and a copy for the NYC box.
+  document.getElementById("main-map").innerHTML = svgText;
+  document.getElementById("nyc-map").innerHTML = svgText;
+
+  // 3. Zoom the copy in on NYC. The shapes don't change; we just tell this
+  //    copy to show a small window of the drawing, scaled up to fit its box.
+  const nycSvg = document.querySelector("#nyc-map svg");
+  nycSvg.setAttribute("viewBox", NYC_VIEW);
+  nycSvg.removeAttribute("id"); // ids must be unique on a page
+
+  // 4. Every county shape now exists twice. Give each one a data-county
+  //    attribute holding its ID, so we can find both copies at once.
+  const shapes = document.querySelectorAll(".county");
+  for (let i = 0; i < shapes.length; i++) {
+    const shape = shapes[i];
+    const countyId = shape.id.replace("county-", ""); // "county-14" -> "14"
+    shape.setAttribute("data-county", countyId);
+    shape.removeAttribute("id");
+  }
+
+  // 5. Start listening for clicks, drags and button presses.
+  listenForEvents();
+  updateSelectedCount();
+}
+
+
+// ---------------------------------------------------------------------------
+// Events: "when the user does X, run function Y"
+// Pointer events cover mouse, finger and pen, so we only write this once.
+// ---------------------------------------------------------------------------
+function listenForEvents() {
+  const mapArea = document.getElementById("map-area");
+
+  mapArea.addEventListener("pointerdown", startPainting);
+  document.addEventListener("pointermove", keepPainting);
+  document.addEventListener("pointerup", stopPainting);
+  document.addEventListener("pointercancel", stopPainting);
+
+  mapArea.addEventListener("pointerover", showHoveredCountyName);
+  mapArea.addEventListener("pointerleave", clearHoveredCountyName);
+
+  document.getElementById("select-all-button").addEventListener("click", selectAll);
+  document.getElementById("clear-button").addEventListener("click", clearAll);
+}
+
+// Pressed down on the map.
+function startPainting(event) {
+  const countyId = getCountyId(event.target);
+  if (countyId === null) {
+    return; // pressed on empty space, not a county
+  }
+
+  // After voting, tapping a county just shows its name and numbers
+  // (phones have no hover, so this is how they see the details).
+  if (isLocked) {
+    showCountyName(countyId);
+    return;
+  }
+
+  event.preventDefault(); // stop the browser from starting a text selection
+
+  // The first county decides what this drag does:
+  // starting on an unselected county paints ON, a selected one erases OFF.
+  isPainting = true;
+  if (selected[countyId]) {
+    paintMode = "remove";
+  } else {
+    paintMode = "add";
+  }
+
+  paintCounty(countyId);
+}
+
+// Moved anywhere on the page. Only matters while painting.
+function keepPainting(event) {
+  if (!isPainting) {
+    return;
+  }
+
+  // Ask the browser what's under the pointer right now. This works the same
+  // for a mouse and a finger (on phones, event.target would stay stuck on
+  // the county where the finger first touched down).
+  const elementUnderPointer = document.elementFromPoint(event.clientX, event.clientY);
+  const countyId = getCountyId(elementUnderPointer);
+  if (countyId === null) {
+    return;
+  }
+
+  paintCounty(countyId);
+  showCountyName(countyId); // so phone users can see where their finger is
+}
+
+// Let go (anywhere on the page).
+function stopPainting() {
+  isPainting = false;
+}
+
+function paintCounty(countyId) {
+  if (paintMode === "add") {
+    setCountySelected(countyId, true);
+  } else {
+    setCountySelected(countyId, false);
+  }
+}
+
+
+// ---------------------------------------------------------------------------
+// Changing a county's selection
+// ---------------------------------------------------------------------------
+function setCountySelected(countyId, isSelected) {
+  if (selected[countyId] === isSelected) {
+    return; // already that way, nothing to do
+  }
+  selected[countyId] = isSelected;
+
+  // Update both copies of the shape (main map + NYC box).
+  // The CSS colors anything with the "selected" class.
+  const shapes = document.querySelectorAll('[data-county="' + countyId + '"]');
+  for (let i = 0; i < shapes.length; i++) {
+    if (isSelected) {
+      shapes[i].classList.add("selected");
+    } else {
+      shapes[i].classList.remove("selected");
+    }
+  }
+
+  updateSelectedCount();
+}
+
+function selectAll() {
+  if (isLocked) {
+    return;
+  }
+  for (let i = 0; i < COUNTIES.length; i++) {
+    setCountySelected(i, true);
+  }
+}
+
+function clearAll() {
+  if (isLocked) {
+    return;
+  }
+  for (let i = 0; i < COUNTIES.length; i++) {
+    setCountySelected(i, false);
+  }
+}
+
+// Called after a vote is saved: freezes the map and greys out the buttons.
+export function lockMap() {
+  isLocked = true;
+  isPainting = false;
+  document.getElementById("map-area").classList.add("locked");
+  document.getElementById("select-all-button").disabled = true;
+  document.getElementById("clear-button").disabled = true;
+}
+
+// Colors the map for results.
+//   levels[i]  — 0 to 4 (light to dark), or -1 meaning "no votes yet"
+//   details[i] — text shown when hovering county i
+export function showResultsOnMap(levels, details) {
+  countyDetails = details;
+
+  for (let countyId = 0; countyId < COUNTIES.length; countyId++) {
+    const shapes = document.querySelectorAll('[data-county="' + countyId + '"]');
+
+    for (let i = 0; i < shapes.length; i++) {
+      const shape = shapes[i];
+
+      // Take off whatever color class it had before (from picking, or a previous view)...
+      shape.classList.remove("selected", "level-0", "level-1", "level-2", "level-3", "level-4", "no-data");
+
+      // ...and put on the new one.
+      if (levels[countyId] === -1) {
+        shape.classList.add("no-data");
+      } else {
+        shape.classList.add("level-" + levels[countyId]);
+      }
+    }
+  }
+}
+
+export function getSelectedCounties() {
+  const ids = [];
+  for (let i = 0; i < selected.length; i++) {
+    if (selected[i]) {
+      ids.push(i);
+    }
+  }
+  return ids;
+}
+
+
+// ---------------------------------------------------------------------------
+// Text above the map
+// ---------------------------------------------------------------------------
+function updateSelectedCount() {
+  const count = getSelectedCounties().length;
+  let text = count + " counties selected";
+  if (count === 1) {
+    text = "1 county selected";
+  }
+  document.getElementById("selected-count").textContent = text;
+}
+
+function showHoveredCountyName(event) {
+  const countyId = getCountyId(event.target);
+  if (countyId === null) {
+    return;
+  }
+
+  // In results mode the hovered county gets a thick outline (see style.css),
+  // so make sure it's drawn on top of its neighbors.
+  if (isLocked) {
+    bringToFront(event.target);
+  }
+  showCountyName(countyId);
+}
+
+// SVG has no z-index: shapes are drawn in the order they appear, so later
+// shapes cover earlier ones. Moving a shape to the end of the list makes it
+// drawn last — on top — so neighbors can't hide part of its outline.
+function bringToFront(shape) {
+  const parent = shape.parentNode;
+  if (parent.lastElementChild !== shape) {
+    parent.appendChild(shape); // appendChild on a shape that's already there MOVES it to the end
+  }
+}
+
+function clearHoveredCountyName(event) {
+  // Only for a mouse. On phones, lifting your finger also counts as "leaving",
+  // which would erase the name the moment it appeared.
+  if (event.pointerType !== "mouse") {
+    return;
+  }
+  document.getElementById("hover-name").textContent = "";
+}
+
+function showCountyName(countyId) {
+  let text = COUNTIES[countyId] + " County";
+  if (countyDetails.length > 0) {
+    text = text + ": " + countyDetails[countyId];
+  }
+  document.getElementById("hover-name").textContent = text;
+}
+
+
+// ---------------------------------------------------------------------------
+// Given any element on the page, return its county ID as a number,
+// or null if it isn't a county shape.
+// ---------------------------------------------------------------------------
+function getCountyId(element) {
+  if (element === null) {
+    return null;
+  }
+  const value = element.getAttribute("data-county");
+  if (value === null) {
+    return null;
+  }
+  return Number(value);
+}

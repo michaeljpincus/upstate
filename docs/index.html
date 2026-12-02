@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Makes the page fit phone screens instead of showing a tiny desktop page -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where Is Upstate?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The page has three parts: panel-top, the map, and panel-bottom.
+       On phones they stack in that order. On wide screens, style.css puts
+       both panels in a sidebar on the left and the map on the right. -->
+  <main>
+
+    <div id="panel-top">
+      <h1>Where is upstate?</h1>
+      <p class="intro" id="intro">Tap or drag across every county you think counts as <strong>upstate New York</strong>.</p>
+
+      <!-- Picking mode: shown before voting -->
+      <div class="toolbar" id="pick-toolbar">
+        <span id="selected-count">0 counties selected</span>
+        <div class="toolbar-buttons">
+          <button type="button" id="select-all-button">Select all</button>
+          <button type="button" id="clear-button">Clear</button>
+        </div>
+      </div>
+
+      <!-- Results mode: shown after voting. "hidden" keeps it invisible until then. -->
+      <section id="results-controls" hidden>
+        <div class="results-row">
+          <label for="view-select">Show votes from</label>
+          <select id="view-select"></select>
+        </div>
+        <p id="results-summary"></p>
+
+        <!-- The color key. The colors themselves come from style.css. -->
+        <div class="legend">
+          <span class="legend-title">Said "upstate":</span>
+          <span class="legend-item"><span class="swatch level-0"></span>0–19%</span>
+          <span class="legend-item"><span class="swatch level-1"></span>20–39%</span>
+          <span class="legend-item"><span class="swatch level-2"></span>40–59%</span>
+          <span class="legend-item"><span class="swatch level-3"></span>60–79%</span>
+          <span class="legend-item"><span class="swatch level-4"></span>80–100%</span>
+          <span class="legend-item"><span class="swatch no-data"></span>No votes yet</span>
+        </div>
+      </section>
+
+      <!-- Shows the county under the mouse/finger. Space is always reserved
+           for it, so nothing jumps when the name appears. -->
+      <p id="hover-name"></p>
+    </div>
+
+    <!-- map.js fills these two boxes with copies of counties.svg -->
+    <div id="map-area">
+      <div id="main-map"></div>
+      <div id="nyc-box">
+        <div class="nyc-label">NYC up close</div>
+        <div id="nyc-map"></div>
+      </div>
+    </div>
+
+    <div id="panel-bottom">
+      <p id="map-status">Loading map…</p>
+
+      <!-- The voting form. vote.js fills in the dropdown options. -->
+      <section id="vote-section">
+        <label for="origin-select">Where are you from?</label>
+        <div class="vote-row">
+          <select id="origin-select"></select>
+          <button type="button" id="submit-button" class="primary">Submit my vote</button>
+        </div>
+        <p id="vote-message"></p>
+      </section>
+
+      <!-- Every county as a list, for exact numbers. <details> makes a
+           section people can open and close without any JavaScript. -->
+      <details id="results-list" hidden>
+        <summary>See every county as a list</summary>
+        <table>
+          <thead>
+            <tr><th>County</th><th>Said "upstate"</th><th>Votes</th></tr>
+          </thead>
+          <tbody id="results-table-body"></tbody>
+        </table>
+      </details>
+    </div>
+
+  </main>
+
+  <!-- type="module" lets our JavaScript files use import/export -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
