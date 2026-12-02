@@ -76,25 +76,23 @@ function updateResults() {
   const choice = document.getElementById("view-select").value;
   const group = addUpGroup(choice);
 
-  // Work out each county's percentage, color level and hover text.
+  // Work out each county's percentage and hover text.
+  // A percentage of -1 means "nobody in this group has voted yet".
   const percents = [];
-  const levels = [];
   const details = [];
 
   for (let i = 0; i < COUNTIES.length; i++) {
     if (group.voters === 0) {
-      percents.push(0);
-      levels.push(-1);
+      percents.push(-1);
       details.push("no votes from this group yet");
     } else {
       const percent = Math.round((group.counts[i] / group.voters) * 100);
       percents.push(percent);
-      levels.push(getColorLevel(percent));
       details.push(percent + "% said upstate (" + group.counts[i] + " of " + group.voters + ")");
     }
   }
 
-  showResultsOnMap(levels, details);
+  showResultsOnMap(percents, details);
   updateSummary(choice, group.voters);
   updateTable(group, percents);
 }
@@ -131,23 +129,6 @@ function isRowInGroup(origin, choice) {
     return origin !== OUTSIDE_NY;
   }
   return origin === Number(choice); // a single origin, like "23"
-}
-
-// Turns a percentage into one of the five legend colors (0 = lightest).
-function getColorLevel(percent) {
-  if (percent >= 80) {
-    return 4;
-  }
-  if (percent >= 60) {
-    return 3;
-  }
-  if (percent >= 40) {
-    return 2;
-  }
-  if (percent >= 20) {
-    return 1;
-  }
-  return 0;
 }
 
 

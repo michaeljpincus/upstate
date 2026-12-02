@@ -319,20 +319,25 @@ button:disabled {
   color: #4a5860;
 }
 
-/* Results colors: one blue, light (few said upstate) to dark (most did).
-   Each level is used twice: as a county fill on the map, and as a legend swatch. */
-.county.level-0 { fill: #84b9f3; }
-.county.level-1 { fill: #338ced; }
-.county.level-2 { fill: #2370cd; }
-.county.level-3 { fill: #1757ac; }
-.county.level-4 { fill: #0e3d7e; }
+/* Results colors: one blue, smoothly from light (0% said upstate) to dark (100%).
+   map.js gives each county a --percent number, like 74. color-mix() blends the
+   dark blue with the light blue in that proportion: 74% dark, 26% light.
+   "in oklch" blends the way eyes see color (so 50% looks like a true halfway
+   point) and keeps the blue rich in the middle instead of turning grayish.
+   calc(var(--percent) * 1%) just turns the plain number 74 into "74%". */
+.county.has-result {
+  fill: color-mix(in oklch, #0e3d7e calc(var(--percent) * 1%), #b6d5f8);
+}
 .county.no-data { fill: #eef1ef; }
 
-.swatch.level-0 { background: #84b9f3; }
-.swatch.level-1 { background: #338ced; }
-.swatch.level-2 { background: #2370cd; }
-.swatch.level-3 { background: #1757ac; }
-.swatch.level-4 { background: #0e3d7e; }
+/* The legend bar uses the same two colors, blended the same way */
+.legend-bar {
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #b6d5f8, #0e3d7e);          /* backup for older browsers */
+  background: linear-gradient(to right in oklch, #b6d5f8, #0e3d7e);
+}
+
 .swatch.no-data { background: #eef1ef; border: 1px solid #b8c2c0; }
 
 /* In results mode, hovering darkens the border instead of changing the
@@ -366,6 +371,18 @@ button:disabled {
   width: 14px;
   height: 14px;
   border-radius: 3px;
+}
+
+.legend-scale {
+  width: 200px;
+}
+
+/* 0% on the left, 50% in the middle, 100% on the right */
+.legend-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 0.8rem;
 }
 
 /* In the wide-screen sidebar, the color key reads better as a list.

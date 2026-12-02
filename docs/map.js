@@ -203,10 +203,14 @@ export function lockMap() {
 }
 
 // Colors the map for results.
-//   levels[i]  — 0 to 4 (light to dark), or -1 meaning "no votes yet"
-//   details[i] — text shown when hovering county i
-export function showResultsOnMap(levels, details) {
+//   percents[i] — 0 to 100, or -1 meaning "no votes yet"
+//   details[i]  — text shown when hovering county i
+//
+// This doesn't pick any colors itself. It hands each county its percentage
+// as a CSS variable called --percent, and style.css turns that into a color.
+export function showResultsOnMap(percents, details) {
   countyDetails = details;
+  tooltipCountyId = null; // make the tooltip rebuild its text with the new numbers
 
   for (let countyId = 0; countyId < COUNTIES.length; countyId++) {
     const shapes = document.querySelectorAll('[data-county="' + countyId + '"]');
@@ -215,13 +219,14 @@ export function showResultsOnMap(levels, details) {
       const shape = shapes[i];
 
       // Take off whatever color class it had before (from picking, or a previous view)...
-      shape.classList.remove("selected", "level-0", "level-1", "level-2", "level-3", "level-4", "no-data");
+      shape.classList.remove("selected", "has-result", "no-data");
 
       // ...and put on the new one.
-      if (levels[countyId] === -1) {
+      if (percents[countyId] === -1) {
         shape.classList.add("no-data");
       } else {
-        shape.classList.add("level-" + levels[countyId]);
+        shape.classList.add("has-result");
+        shape.style.setProperty("--percent", percents[countyId]);
       }
     }
   }
