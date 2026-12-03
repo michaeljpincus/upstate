@@ -393,22 +393,23 @@ button:disabled {
   color: #9aa6a2;
 }
 
-/* Results colors: purple (0% said upstate), blue, teal, green, yellow (100%).
-   The color changes AND gets brighter as the percentage goes up, so counties
-   are easy to tell apart, including for most people with color blindness. */
+/* Results colors: the "mako" palette from viridis, dark purple (0% said
+   upstate) through blue and teal to pale mint (100%). It leaves out the darkest
+   fifth of mako, which is nearly black and would vanish into the page.
+   The colors get steadily brighter, so they work for color blindness too. */
 :root {
-  --result-0: #5b2a86;
-  --result-25: #3d6fb6;
-  --result-50: #1fa393;
-  --result-75: #86cf57;
-  --result-100: #fde73a;
+  --result-0: #382a54;
+  --result-25: #395d9c;
+  --result-50: #3497a9;
+  --result-75: #60ceac;
+  --result-100: #def5e5;
 }
 
 /* map.js gives each county a --percent number, like 60. Each line below is one
    step of the color scale. A step counts from 0% to 100% as --percent crosses
    its quarter, and clamp() stops it from going outside that range.
-   For 60: steps 1 and 2 are finished (so we're at teal), step 3 is 40% of the
-   way to green, and step 4 hasn't started. */
+   For 60: steps 1 and 2 are finished (so we're at the 50% color), step 3 is 40% of the
+   way to the 75% color, and step 4 hasn't started. */
 .county.has-result {
   --step-1: clamp(0%, (var(--percent) - 0) * 4%, 100%);
   --step-2: clamp(0%, (var(--percent) - 25) * 4%, 100%);
