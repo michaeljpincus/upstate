@@ -393,16 +393,16 @@ button:disabled {
   color: #9aa6a2;
 }
 
-/* Results colors: the "mako" palette from viridis, dark purple (0% said
-   upstate) through blue and teal to pale mint (100%). It leaves out the darkest
-   fifth of mako, which is nearly black and would vanish into the page.
-   The colors get steadily brighter, so they work for color blindness too. */
+/* Results colors: the "inferno" palette from viridis, dark purple (0% said
+   upstate) through magenta, red-orange and orange to pale yellow (100%). It
+   leaves out the darkest fifth, which is nearly black and would vanish into
+   the page. The colors get steadily brighter, which helps with color blindness. */
 :root {
-  --result-0: #382a54;
-  --result-25: #395d9c;
-  --result-50: #3497a9;
-  --result-75: #60ceac;
-  --result-100: #def5e5;
+  --result-0: #5a1a80;
+  --result-25: #932667;
+  --result-50: #dd513a;
+  --result-75: #fca50a;
+  --result-100: #fcffa4;
 }
 
 /* map.js gives each county a --percent number, like 60. Each line below is one
