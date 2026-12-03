@@ -393,24 +393,48 @@ button:disabled {
   color: #9aa6a2;
 }
 
-/* Results colors: one blue, smoothly from dark (0% said upstate) to bright (100%).
-   On a dark page, "more" reads as "brighter".
-   map.js gives each county a --percent number, like 74. color-mix() blends the
-   bright blue with the dark blue in that proportion: 74% bright, 26% dark.
-   "in oklch" blends the way eyes see color (so 50% looks like a true halfway
-   point) and keeps the blue rich in the middle instead of turning grayish.
-   calc(var(--percent) * 1%) just turns the plain number 74 into "74%". */
+/* Results colors: purple (0% said upstate), blue, teal, green, yellow (100%).
+   The color changes AND gets brighter as the percentage goes up, so counties
+   are easy to tell apart, including for most people with color blindness. */
+:root {
+  --result-0: #5b2a86;
+  --result-25: #3d6fb6;
+  --result-50: #1fa393;
+  --result-75: #86cf57;
+  --result-100: #fde73a;
+}
+
+/* map.js gives each county a --percent number, like 60. Each line below is one
+   step of the color scale. A step counts from 0% to 100% as --percent crosses
+   its quarter, and clamp() stops it from going outside that range.
+   For 60: steps 1 and 2 are finished (so we're at teal), step 3 is 40% of the
+   way to green, and step 4 hasn't started. */
 .county.has-result {
-  fill: color-mix(in oklch, #a8d0ff calc(var(--percent) * 1%), #1f4470);
+  --step-1: clamp(0%, (var(--percent) - 0) * 4%, 100%);
+  --step-2: clamp(0%, (var(--percent) - 25) * 4%, 100%);
+  --step-3: clamp(0%, (var(--percent) - 50) * 4%, 100%);
+  --step-4: clamp(0%, (var(--percent) - 75) * 4%, 100%);
+
+  /* Start at the 0% color, then blend in each later color by its step. */
+  --blend-1: color-mix(in oklab, var(--result-25) var(--step-1), var(--result-0));
+  --blend-2: color-mix(in oklab, var(--result-50) var(--step-2), var(--blend-1));
+  --blend-3: color-mix(in oklab, var(--result-75) var(--step-3), var(--blend-2));
+  fill: color-mix(in oklab, var(--result-100) var(--step-4), var(--blend-3));
 }
 .county.no-data { fill: #283034; }
 
-/* The legend bar uses the same two colors, blended the same way */
+/* The legend bar uses the same five colors */
 .legend-bar {
   height: 12px;
   border-radius: 3px;
-  background: linear-gradient(to right, #1f4470, #a8d0ff);          /* backup for older browsers */
-  background: linear-gradient(to right in oklch, #1f4470, #a8d0ff);
+  background: linear-gradient(to right, var(--result-0), var(--result-25), var(--result-50), var(--result-75), var(--result-100));
+}
+
+/* Browsers that can blend the bar exactly like the map do so. */
+@supports (background: linear-gradient(to right in oklab, red, blue)) {
+  .legend-bar {
+    background: linear-gradient(to right in oklab, var(--result-0), var(--result-25), var(--result-50), var(--result-75), var(--result-100));
+  }
 }
 
 /* In results mode, hovering highlights the border instead of changing the
