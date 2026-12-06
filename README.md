@@ -11,3 +11,7 @@ To collect responses, I sent the link to my friends and family, posted on Linked
 ## Architecture 
 
 The architecture of the web app is relatively simple, with a county shapefile converted to SVG for the purposes of visualization. I used a remote database on Cloudflare to store votes, and a worker that sends and retrieves information. This was my first time working with Cloudflare, so it was a great to get experience working with command-line tools to set up my remote database. 
+
+## Workflow 
+
+I used Claude to give me a tutorial in setting up my Cloudflare database. Additionally, Claude cleaned up my disorganized code into sections for ease of referral and making further edits. 
